@@ -210,7 +210,7 @@ The fastest way to see which parts of the template are structural and which are 
 
 ### Build 7 — 2026/12/5
 
-**Commit:** not committed yet.
+**Commit:** `9a119df`.
 
 **What changed:** the capped cancel number counts 90 to 100 (`src/count.s`) and keeps the smaller size (`src/size.s`); `omake_u4` CRC `1c727c83`.
 
