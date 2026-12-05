@@ -124,6 +124,12 @@ clive:
     add #1,r2
     mov.l r2,@(4,r10)
 3:  mov.l r2,@(52,r8)        ! the number shown
+    mov #COUNT_MAX,r0
+    cmp/eq r0,r2
+    bf 4f
+    mov #90,r0               ! capped: count.s runs it up to 100
+    mov.l r0,@(52,r8)
+4:
     mov #68,r0
     mov.l r2,@(r0,r8)
     mov #11,r0

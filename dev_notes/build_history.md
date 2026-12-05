@@ -207,3 +207,11 @@ The fastest way to see which parts of the template are structural and which are 
 - A `.mra` with an `<interleave>` block means the patcher must handle lane ordering — the Python and JS implementations have to agree exactly or the output ZIP differs.
 - `FOOTER` and `CHECKSUM_FILL` are game-specific offsets; leaving them at `0x000000` is a valid template state but a real game needs the correct values from the `.mra` and the ROM.
 - The `<rom zip="...">` attribute is the single source of truth for the output filename — do not derive it from the MRA filename.
+
+### Build 7 — 2026/12/5
+
+**Commit:** not committed yet.
+
+**What changed:** the capped cancel number counts 90 to 100 (`src/count.s`) and keeps the smaller size (`src/size.s`); `omake_u4` CRC `1c727c83`.
+
+**Why:** a static, oversized `x100` looked flat (owner request).

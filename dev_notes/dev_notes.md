@@ -4,9 +4,9 @@ Everything needed to rebuild this project, understand why it is built this way, 
 
 **Companion file:** [`build_history.md`](build_history.md) — the chronological record of every build and commit, with the reasoning behind each. This file describes the project *as it stands*; that one describes *how it got here*.
 
-## Current State (Build 6)
+## Current State (Build 7)
 
-Espgaluda II Omake Plus, built 2026/12/5. Build 1 text changes the Build 2 mode menu and Omake Plus features, and the Build 3 bullet cancel (see build history). New code: `src/menu.s` at ROM `0x50100`, `src/game.s` at ROM `0x50300`, `src/bscore.s` at ROM `0x50700`, `src/cancel.s` at ROM `0x50400` (scoring, radii and chain cap are `.equ` lines at its top); mode word at RAM `0x0C050F00`. Assemble with `sh-elf-as -big` and `sh-elf-objcopy -O binary`.
+Espgaluda II Omake Plus, built 2026/12/5. Build 7 adds `src/count.s` (ROM `0x50900`) and `src/size.s` (ROM `0x50980`). Build 1 text changes the Build 2 mode menu and Omake Plus features, and the Build 3 bullet cancel (see build history). New code: `src/menu.s` at ROM `0x50100`, `src/game.s` at ROM `0x50300`, `src/bscore.s` at ROM `0x50700`, `src/cancel.s` at ROM `0x50400` (scoring, radii and chain cap are `.equ` lines at its top); mode word at RAM `0x0C050F00`. Assemble with `sh-elf-as -big` and `sh-elf-objcopy -O binary`.
 
 ### Files
 
@@ -184,6 +184,10 @@ Tracing: run MAME with `-debug -debugger none`, set breakpoints from Lua and rea
 | State | `0x0C050C00`, 0x20 bytes per player: +0 gauge, +4 count. |
 
 Omake Plus mirrors kakusei's basic rule (40 x count, cap 100). Because cancels only happen outside kakusei, the count runs until the next kakusei, death or new game; there is no time-out. Build 4's kill multiplier was removed.
+
+## Capped number display (Build 7)
+
+Only Omake Plus numbers (owner word `0xFFFE`) change; scoring does not. At the cap `src/cancel.s` sets node+`0x34` (drawn) to 90 and leaves +`0x44` at 100; `src/count.s` wraps the per-frame hook and raises +`0x34` by one each frame. The draw routine `0x0C070430` uses a large style above 99; `src/size.s` (jumped to from `0x0C0704C8`) skips it for these numbers.
 
 ## Bullet slowdown (Build 6, `src/slow.s` at ROM `0x50800`)
 
