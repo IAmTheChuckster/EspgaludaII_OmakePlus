@@ -1,4 +1,4 @@
-# build history — [game]
+# build history — Espgaluda II Omake Plus
 
 The project's chronological record: **every build, every commit, and the reasoning behind it.**
 
@@ -55,7 +55,25 @@ Rules:
 
 ---
 
-## Build 0 — Template state (current)
+## Build 1 — 2026-12-05
+
+**Commits:** not committed yet.
+
+**What changed:**
+- `patch.py`, `src/patch.py` — new patcher for Espgaluda II.
+- `index.html` — first-game (Espgaluda, IGS PGM) data removed; same logic as `patch.py`.
+- `mister/Espgaluda II Omake Plus.mra` — `B1`, `omake_u4` CRC `67967a7c`.
+- Boot date, warning message and footer, and `SALE BY AMI` -> `NOT FOR SALE`.
+
+**Why:** requested tweaks; Build 1 is not a passthrough.
+
+**Checked:** web (run under Node) and Python ZIPs identical; screens verified in MAME 0.289. Confirmed on MiSTer by the project owner.
+
+**Gotchas:** text is packed (see dev_notes). The boot date sits half a character left of the original centre because the record is 20 bytes.
+
+---
+
+## Build 0 — Template state
 
 **Commits:** the initial commit of this repository — the template as shipped, with no prior history.
 

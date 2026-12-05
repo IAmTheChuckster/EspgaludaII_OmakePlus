@@ -1,6 +1,6 @@
 # Espgaluda II Omake Plus
 
-A gameplay patch template for arcade games.<br>
+An unofficial patch for Espgaluda II (Japan, 2005/11/14.MASTER VER.).<br>
 This repository holds only source, tools and notes. **No ROM data is included**; you patch your own legally owned dump.
 
 ## About
@@ -11,23 +11,25 @@ I did all the testing and planning.
 
 ## Change Notes
 
-- Initial template: web patcher (`index.html`), MiSTer core definition (`mister/`), and an empty `patch.py` placeholder for the future CLI patcher
-- All game-specific values are placeholders (`[game]`, `[romset]`, etc.) — replace them to start a new project
-- Full build history, commit references, and the new-project checklist are in `dev_notes/` — see `dev_notes/dev_notes.md` and `dev_notes/build_history.md`
+### Build 1 — 2026/12/5
+
+- Boot screen and warning footer show the build date and number
+- New warning screen message
+- Title screen: `SALE BY AMI` is now `NOT FOR SALE`
 
 ## Patching the game
 
 ### Web Patcher
 
-Open the **[Web Patcher](https://iamthechuckster.github.io/EspgaludaII_OmakePlus/)** (`index.html`) and drop in your `rom.zip`. It checks the file names and CRCs, builds the patched files automatically, and lets you download just the patched files or a complete `rom.zip` romset. Everything runs in your browser; nothing is uploaded.
+Open the **[Web Patcher](https://iamthechuckster.github.io/EspgaludaII_OmakePlus/)** (`index.html`) and drop in your `espgal2.zip`. It checks the CRCs and builds `espgal2omk.zip`. Everything runs in your browser; nothing is uploaded.
 
 ### With Python
 
-Run `patch.py` for command-line patching. **This file is currently an empty placeholder** — it is intended to produce output identical to the web patcher, but is not implemented yet. The web patcher above is the working path.
+Put `espgal2.zip` in `roms/` and run `python patch.py`. Output goes to `work/out/` and matches the web patcher byte for byte.
 
 ## Testing
 
-This template was tested with MAME 0.289 and Mister FPGA<br>
+Build 1 was tested with MAME 0.289 and MiSTer FPGA<br>
 It may even work on a PCB but do so on your own risk.
 
 ## Credits
