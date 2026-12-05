@@ -63,7 +63,7 @@ The owner did not like Build 6 (bullet slowdown, bar, 1 player lock) and went ba
 
 ## Build 6 — 2026-12-05
 
-**Commits:** not committed yet (nor are Builds 2 to 5).
+**Commits:** none (reverted before commit).
 
 **What changed:** `src/slow.s`: Omake Plus bullet slowdown near the ship, red bar in the bottom frame, player 2 Start ignored; patchers carry it; `.mra` is `B6`, `omake_u4` CRC `756bc9bb`.
 
@@ -77,7 +77,7 @@ The owner did not like Build 6 (bullet slowdown, bar, 1 player lock) and went ba
 
 ## Build 5 — 2026-12-05
 
-**Commits:** not committed yet (nor are Builds 2 to 4).
+**Commits:** `0d9bc56`
 
 **What changed:** Build 4's kill multiplier removed (`src/mult.s` deleted); cancelled bullets now score 40 x count with the `x` number (`src/cancel.s`, new `src/bscore.s`); `.mra` is `B5`, `omake_u4` CRC `5eccc6e2`.
 
@@ -91,7 +91,7 @@ The owner did not like Build 6 (bullet slowdown, bar, 1 player lock) and went ba
 
 ## Build 4 — 2026-12-05
 
-**Commits:** not committed yet (nor are Builds 2 and 3).
+**Commits:** `0d9bc56`
 
 **What changed:** `src/mult.s` (kill multiplier and `x` number); patchers carry it; `.mra` is `B4`.
 
@@ -105,7 +105,7 @@ The owner did not like Build 6 (bullet slowdown, bar, 1 player lock) and went ba
 
 ## Build 3 — 2026-12-05
 
-**Commits:** not committed yet.
+**Commits:** `0d9bc56`
 
 **What changed:** `src/cancel.s` (Omake Plus cascading bullet cancel into gold gems, 48/24 px, chain cap 64); patchers carry it (`CODE`, `HOOKS`, one more `WINDOWS` entry); `.mra` is `B3`.
 
@@ -121,7 +121,7 @@ The owner did not like Build 6 (bullet slowdown, bar, 1 player lock) and went ba
 
 ## Build 2 — 2026-12-05
 
-**Commits:** not committed yet.
+**Commits:** `0d9bc56`
 
 **What changed:** mode menu (`src/menu.s`), Omake Plus shield refill, kakusei exit loss removal and 9999 gold limit (`src/game.s`); both patchers carry the assembled code (`CODE`, `HOOKS`); `.mra` is `B2`, `omake_u4` CRC `1e5df526`.
 
