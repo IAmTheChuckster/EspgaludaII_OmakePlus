@@ -4,7 +4,7 @@ Everything needed to rebuild this project, understand why it is built this way, 
 
 **Companion file:** [`build_history.md`](build_history.md) — the chronological record of every build and commit, with the reasoning behind each. This file describes the project *as it stands*; that one describes *how it got here*.
 
-## Current State (Build 5)
+## Current State (Build 6)
 
 Espgaluda II Omake Plus, built 2026/12/5. Build 1 text changes the Build 2 mode menu and Omake Plus features, and the Build 3 bullet cancel (see build history). New code: `src/menu.s` at ROM `0x50100`, `src/game.s` at ROM `0x50300`, `src/bscore.s` at ROM `0x50700`, `src/cancel.s` at ROM `0x50400` (scoring, radii and chain cap are `.equ` lines at its top); mode word at RAM `0x0C050F00`. Assemble with `sh-elf-as -big` and `sh-elf-objcopy -O binary`.
 
@@ -184,3 +184,13 @@ Tracing: run MAME with `-debug -debugger none`, set breakpoints from Lua and rea
 | State | `0x0C050C00`, 0x20 bytes per player: +0 gauge, +4 count. |
 
 Omake Plus mirrors kakusei's basic rule (40 x count, cap 100). Because cancels only happen outside kakusei, the count runs until the next kakusei, death or new game; there is no time-out. Build 4's kill multiplier was removed.
+
+## Bullet slowdown (Build 6, `src/slow.s` at ROM `0x50800`)
+
+| Item | Finding |
+|------|---------|
+| Bullet update | the bullet manager gets each live bullet's routine from `0x0C070BC0` (literal `0x0C06F0A0`). `src/slow.s` wraps it and halves the change in node+`0x14`/`0x18`. |
+| Ship position | 16.16 longs at P1 gauge+`0x30`/`0x34`, same space as bullets, y upwards. |
+| Free RAM used | `0x0C050C80` (the wrapped routine). |
+
+Omake Plus only, 32 px radius, no time limit. Only player 1's ship is checked.

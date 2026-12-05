@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parent
 if not (ROOT / "index.html").exists():
     ROOT = ROOT.parent
 
-BUILD = 5
+BUILD = 6
 DATE = "2026/12/5"  # system date when the build was made, no leading zeros
 
 SOURCE_ZIP = "espgal2.zip"
@@ -47,7 +47,7 @@ WARN_PTRS = 0x20F8C0    # DATA: line pointers of the Japan warning screen
 TITLE_COUNT = 0x411B2   # DATA: mov #10,r13
 TITLE_X = 0x412AC       # DATA: 16.16 x of the first character
 TITLE_PTR = 0x412B0     # DATA: pointer to the character table
-WINDOWS = [(0x14998, 0x15400), (0x29A00, 0x29D00), (0x2F100, 0x2FB00), (0x3DBCC, 0x3E44C), (0x41000, 0x4229C), (0x45098, 0x461E4), (0x8AC3C, 0x8B4BC), (0x8E800, 0x8F200), (0x146200, 0x147200), (0x20F800, 0x210100)]  # re-packed
+WINDOWS = [(0x14998, 0x15400), (0x1DF00, 0x1E900), (0x29A00, 0x29D00), (0x2F100, 0x2FB00), (0x3DBCC, 0x3E44C), (0x41000, 0x4229C), (0x45098, 0x461E4), (0x8AC3C, 0x8B4BC), (0x8E800, 0x8F200), (0x146200, 0x147200), (0x20F800, 0x210100)]  # re-packed
 
 # Build 2: new SH-3 code (sources: src/menu.s, src/game.s) in unused ROM, and the pointers to it.
 CODE = [(0x50100, (  # mode menu
@@ -77,8 +77,14 @@ CODE = [(0x50100, (  # mode menu
     "0c067dc0")),
     (0x50700, (  # Omake Plus: bullet count reset (src/bscore.s)
     "4f22d013400b00092f06d112e202631223388909901a033e233889059017003c20088901e000110142108ff0712060f6"
-    "4f26000b00090009d106d007340089007120e0001101d005402b000900c401400c06ee300c050c000c37d6fc0c068450"))]
+    "4f26000b00090009d106d007340089007120e0001101d005402b000900c401400c06ee300c050c000c37d6fc0c068450")),
+    (0x50800, (  # Omake Plus: bullet slowdown (src/slow.s)
+    "4f22d024400b0009d12361126203601388018f036023d1212102d0224f26000b000900092f862f962fa64f2268435985"
+    "5a86d11a6012400b000920088925d118521c531d329833a84229622f4329633fe4203247891933478917654b32538b14"
+    "33538b120227021a0337031a323c0447041a32478909528532984221329c1825528632a8422132ac18264f266af669f6"
+    "000b68f60c070bc00c050f000c050c800c37d6fc80050824"))]
 HOOKS = [
+    (0x0C06F0A0, 0x0C070BC0, 0x80050800),  # bullet update lookup
     (0x0C0DF96C, 0x0C06EE30, 0x80050700),  # bullet manager
     (0x0C0802B0, 0x0C068450, 0x80050738),  # death  # RAM address of a pointer, game routine, replacement
     (0x0C092A5C, 0x0C092A70, 0x80050100),

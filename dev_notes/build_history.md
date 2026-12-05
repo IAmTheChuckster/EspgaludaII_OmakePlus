@@ -55,6 +55,18 @@ Rules:
 
 ---
 
+## Build 6 (second version) — 2026-12-05
+
+**Commits:** not committed yet.
+
+**What changed:** `src/slow.s`: slowdown only, replacing the reverted first Build 6 (no bar, cooldown or 1 player lock); `.mra` is `B6`, `omake_u4` CRC `e2e58a99`.
+
+**Why:** the owner asked for just the slowdown.
+
+**Checked:** MAME 0.289, automated stage 1 runs: bullets near the ship at half speed, none far away; slowed bullets at most 33 px away, including during kakusei; bullet score and cancel matched their models; web and Python ZIPs hold the same files. Not tested on MiSTer, 2P, bosses, lasers or Zesshikai specifically.
+
+---
+
 ## Build 6 reverted — 2026-12-05
 
 The owner did not like Build 6 (bullet slowdown, bar, 1 player lock) and went back to Build 5. Build 6 was never committed; the entry below is kept as a record.
