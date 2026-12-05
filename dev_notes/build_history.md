@@ -57,7 +57,7 @@ Rules:
 
 ## Build 1 — 2026-12-05
 
-**Commits:** not committed yet.
+**Commits:** `441b506`
 
 **What changed:**
 - `patch.py`, `src/patch.py` — new patcher for Espgaluda II.
