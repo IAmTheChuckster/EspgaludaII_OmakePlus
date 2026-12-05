@@ -57,7 +57,7 @@ Rules:
 
 ## Build 6 (second version) — 2026-12-05
 
-**Commits:** not committed yet.
+**Commits:** `998b7f4`
 
 **What changed:** `src/slow.s`: slowdown only, replacing the reverted first Build 6 (no bar, cooldown or 1 player lock); `.mra` is `B6`, `omake_u4` CRC `e2e58a99`.
 
