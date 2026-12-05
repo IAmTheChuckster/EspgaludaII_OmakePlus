@@ -1,4 +1,4 @@
-# Arcade Rom Template
+# Espgaluda II Omake Plus
 
 A gameplay patch template for arcade games.<br>
 This repository holds only source, tools and notes. **No ROM data is included**; you patch your own legally owned dump.
@@ -19,7 +19,7 @@ I did all the testing and planning.
 
 ### Web Patcher
 
-Open the **[Web Patcher](https://iamthechuckster.github.io/[game]/)** (`index.html`) and drop in your `rom.zip`. It checks the file names and CRCs, builds the patched files automatically, and lets you download just the patched files or a complete `rom.zip` romset. Everything runs in your browser; nothing is uploaded.
+Open the **[Web Patcher](https://iamthechuckster.github.io/EspgaludaII_OmakePlus/)** (`index.html`) and drop in your `rom.zip`. It checks the file names and CRCs, builds the patched files automatically, and lets you download just the patched files or a complete `rom.zip` romset. Everything runs in your browser; nothing is uploaded.
 
 ### With Python
 
@@ -34,8 +34,8 @@ It may even work on a PCB but do so on your own risk.
 
 - [IAmTheChuckster](https://github.com/IAmTheChuckster) — project, testing
 - [Claude](https://claude.ai) (Anthropic) — reverse engineering and web patcher code
-- **[FPGA Core Developer]** — core used for testing (replace with actual developer)
+- CV1k core for the MiSTer FPGA by [Raki](https://www.patreon.com/c/ikamusume/posts)
 
 ## Disclaimer
 
-This repository contains a fan-made patch for research and technical analysis. The repository does not intentionally distribute the original game ROM, executable, or game assets. Users must obtain their own copy of the original game. This project is unofficial and is not affiliated with, endorsed by, or authorized by **[GAME DEVELOPER/PUBLISHER]**. All rights to the original game and its associated intellectual property remain with their respective rights holders. No license to third-party copyrighted material is granted by this repository.
+This repository contains a fan-made patch for research and technical analysis. The repository does not intentionally distribute the original game ROM, executable, or game assets. Users must obtain their own copy of the original game. This project is unofficial and is not affiliated with, endorsed by, or authorized by CAVE. All rights to the original game and its associated intellectual property remain with their respective rights holders. No license to third-party copyrighted material is granted by this repository.
