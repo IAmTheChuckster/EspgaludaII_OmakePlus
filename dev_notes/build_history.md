@@ -55,6 +55,84 @@ Rules:
 
 ---
 
+## Build 6 reverted — 2026-12-05
+
+The owner did not like Build 6 (bullet slowdown, bar, 1 player lock) and went back to Build 5. Build 6 was never committed; the entry below is kept as a record.
+
+---
+
+## Build 6 — 2026-12-05
+
+**Commits:** not committed yet (nor are Builds 2 to 5).
+
+**What changed:** `src/slow.s`: Omake Plus bullet slowdown near the ship, red bar in the bottom frame, player 2 Start ignored; patchers carry it; `.mra` is `B6`, `omake_u4` CRC `756bc9bb`.
+
+**Why:** requested.
+
+**Checked:** MAME 0.289, automated stage 1 runs: bullets near the ship measured at half speed; slowed bullets at most 32.9 px away, including during kakusei; drain lasted 120 frames; bar seen at four levels; player 2 could join in Original Arcade and not in Omake Plus, in game or from the mode menu; bullet scoring and cancel still matched their models; web and Python ZIPs hold the same files. Not tested on MiSTer, bosses, special bullets or lasers specifically, or Kakusei Zesshikai specifically.
+
+**Gotchas:** the on-screen "press start" prompt for player 2 is not hidden.
+
+---
+
+## Build 5 — 2026-12-05
+
+**Commits:** not committed yet (nor are Builds 2 to 4).
+
+**What changed:** Build 4's kill multiplier removed (`src/mult.s` deleted); cancelled bullets now score 40 x count with the `x` number (`src/cancel.s`, new `src/bscore.s`); `.mra` is `B5`, `omake_u4` CRC `5eccc6e2`.
+
+**Why:** the owner chose to match kakusei, which scores cancelled bullets and does not multiply enemy points.
+
+**Checked:** MAME 0.289, automated stage 1 runs: Omake Plus 185 bullet score calls matched a Lua model (cap 100 reached, count restarted after death and after kakusei, none during kakusei); Original Arcade made none; the cancel itself still matched its model. Numbers seen on screen. Web and Python ZIPs hold the same files. This build is not tested on MiSTer, 2P or bosses specifically.
+
+**Gotchas:** the `0x0C0DF96C` hook needs its own re-pack window (`0x8E800`).
+
+---
+
+## Build 4 — 2026-12-05
+
+**Commits:** not committed yet (nor are Builds 2 and 3).
+
+**What changed:** `src/mult.s` (kill multiplier and `x` number); patchers carry it; `.mra` is `B4`.
+
+**Why:** requested.
+
+**Checked:** MAME 0.289, one automated stage 1 run per mode: score adds matched a Lua model (Omake Plus 217 point events, highest count 25; Original unchanged); numbers seen on screen; web and Python ZIPs hold the same files. Not tested on MiSTer, 2P, bosses specifically, or the 500 cap.
+
+**Gotchas:** re-pack windows must extend about 0x800 bytes past an edit, or later back-references copy changed data.
+
+---
+
+## Build 3 — 2026-12-05
+
+**Commits:** not committed yet.
+
+**What changed:** `src/cancel.s` (Omake Plus cascading bullet cancel into gold gems, 48/24 px, chain cap 64); patchers carry it (`CODE`, `HOOKS`, one more `WINDOWS` entry); `.mra` is `B3`.
+
+- Output ZIP is now deflate-compressed (was stored) in both patchers, at the owner's request.
+
+**Why:** requested; radii doubled from 24/10 by the owner, cap 64 to be judged in play.
+
+**Checked:** MAME 0.289, one automated stage 1 run per mode: in Omake Plus 79 cancels (818 bullets) matched a Lua model of the rules exactly and gems were collected; no cancels in Original Arcade. Not tested on MiSTer, 2P, bosses specifically, or with kakusei active.
+
+**Gotchas:** `0x0C06EB40` looks like the gem routine but only hides bullets. A PC-relative load in a delay slot silently broke the first version.
+
+---
+
+## Build 2 — 2026-12-05
+
+**Commits:** not committed yet.
+
+**What changed:** mode menu (`src/menu.s`), Omake Plus shield refill, kakusei exit loss removal and 9999 gold limit (`src/game.s`); both patchers carry the assembled code (`CODE`, `HOOKS`); `.mra` is `B2`, `omake_u4` CRC `1e5df526`.
+
+**Why:** requested features. The cascading bullet cancel was requested too and is **not** in this build; the owner chose to release without it.
+
+**Checked:** web (Node) and Python ZIPs identical; MAME 0.289: menu, shield refill, exit loss, gold limit. Not tested on MiSTer, 2P, free play or continue.
+
+**Gotchas:** after changing a `.s` file, reassemble and update `CODE` in `patch.py`. The mode stays set in RAM until the menu next appears, so attract play may follow the last choice.
+
+---
+
 ## Build 1 — 2026-12-05
 
 **Commits:** `441b506`

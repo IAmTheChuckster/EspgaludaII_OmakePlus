@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Espgaluda II Omake Plus patcher. Mirrors index.html byte for byte.
+"""Espgaluda II Omake Plus patcher. Mirrors index.html.
 
     python patch.py              roms/espgal2.zip -> work/out/espgal2omk.zip + .mra
     python patch.py --mame       also write work/out/mame/espgal2.zip (original names)
@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parent
 if not (ROOT / "index.html").exists():
     ROOT = ROOT.parent
 
-BUILD = 1
+BUILD = 5
 DATE = "2026/12/5"  # system date when the build was made, no leading zeros
 
 SOURCE_ZIP = "espgal2.zip"
@@ -47,7 +47,56 @@ WARN_PTRS = 0x20F8C0    # DATA: line pointers of the Japan warning screen
 TITLE_COUNT = 0x411B2   # DATA: mov #10,r13
 TITLE_X = 0x412AC       # DATA: 16.16 x of the first character
 TITLE_PTR = 0x412B0     # DATA: pointer to the character table
-WINDOWS = [(0x41000, 0x41C00), (0x146200, 0x147200), (0x20F800, 0x210100)]  # re-packed
+WINDOWS = [(0x14998, 0x15400), (0x29A00, 0x29D00), (0x2F100, 0x2FB00), (0x3DBCC, 0x3E44C), (0x41000, 0x4229C), (0x45098, 0x461E4), (0x8AC3C, 0x8B4BC), (0x8E800, 0x8F200), (0x146200, 0x147200), (0x20F800, 0x210100)]  # re-packed
+
+# Build 2: new SH-3 code (sources: src/menu.s, src/game.s) in unused ROM, and the pointers to it.
+CODE = [(0x50100, (  # mode menu
+    "2f862f964f22d02e400b0009d82dd12e61125281181163133328e00233068b01e0002802d029400be4002008893dd128"
+    "6010c903620353821822633722396023c8018901e1002812c8028901e10128126982d018d41829988b00d418400b0009"
+    "2998c71d8900c7246703e400e50075607560e67d366cd017400b0009d00dd40e29988900d40d400b00092998c72a8900"
+    "c7216703e400e5667566e67d366cd00d400b0009d003400bd4034f2669f6000b68f600090c05bf540080808000806810"
+    "0c092a700c050f000c461d840c05eca00c05b80f0c05bf7c2020202020203e204f524947494e414c2041524341444520"
+    "202020202000000920202020202020204f524947494e414c204152434144452020202020200000092020202020203e20"
+    "4f4d414b4520504c5553202020202020202020202000000920202020202020204f4d414b4520504c5553202020202020"
+    "2020202020000009")), (0x50300, (  # Omake Plus: gem shield refill, no kakusei exit loss, gold limit 9999
+    "d02160022008890a2f462f562fe64f22d01e400be50a4f266ef665f664f6d01c402b0009000900090009000900090009"
+    "00090009000900090009000900090009d011600220088b02d012402b0009000be0010009000900090009000900090009"
+    "d009600220088b02d00b402b0009614371746211326c930532378b0062332121000be001270f00090c050f000c068de0"
+    "0c068bd00c068c000c068c6000090009")),
+    (0x50400, (  # Omake Plus: bullet cancel (src/cancel.s)
+    "d070600288018901a09500092f462f562f662f762f862f962fa62fb62fc62fd62fe64f2290c3014e2118897890c0021c"
+    "22288b74d064610221188970d0630c1e90be3f0868f3e900ea006469644f6579655feb30b0770bb7ee003e93890b60e3"
+    "4008018e851a6403851c6503eb18b06a0bb7aff27e0190a33f0c2aa8894f51fa5911e07c0b9eda54d054390089007a20"
+    "2a92509420088b001a0168c32888893e84888801890188028b379082028d938132308b32907f048ed045400b0009e100"
+    "90790816e0409277082618171818e214182e52a1e0643203890172011a21182de0440826e00b0814e201182fe0280824"
+    "e0290824e02d0824e02a08b4905d8186905c8187905b8188e0038088e02855a10507051ad032400b6493afbf68824f26"
+    "6ef66df66cf66bf66af669f668f667f666f665f664f62f862f962fa669432fb6d024402b6a530d1a61c32118892d8418"
+    "8801890188028b26e05c001e88ff89229027021d93263230891d851a304830b7891962bb30238b160007851c071a3058"
+    "30b7891030238b0e0007021a327c32d78909900e01357a01e040390389036093400808167901afd06112000b000909e0"
+    "0140007cfffe008c01000e78113813f8010000090c050f000c2597200002a3000c062f500c07ab6c0c050c000c37d6fc"
+    "0c067dc0")),
+    (0x50700, (  # Omake Plus: bullet count reset (src/bscore.s)
+    "4f22d013400b00092f06d112e202631223388909901a033e233889059017003c20088901e000110142108ff0712060f6"
+    "4f26000b00090009d106d007340089007120e0001101d005402b000900c401400c06ee300c050c000c37d6fc0c068450"))]
+HOOKS = [
+    (0x0C0DF96C, 0x0C06EE30, 0x80050700),  # bullet manager
+    (0x0C0802B0, 0x0C068450, 0x80050738),  # death  # RAM address of a pointer, game routine, replacement
+    (0x0C092A5C, 0x0C092A70, 0x80050100),
+    (0x0C096624, 0x0C068BD0, 0x80050300),
+    (0x0C096704, 0x0C068BD0, 0x80050300),
+    (0x0C0967E4, 0x0C068BD0, 0x80050300),
+    (0x0C0968C4, 0x0C068BD0, 0x80050300),
+    (0x0C0969A4, 0x0C068BD0, 0x80050300),
+    (0x0C08EC0C, 0x0C068C00, 0x80050340),
+    (0x0C0659D8, 0x0C068C60, 0x80050360),
+    (0x0C065BC0, 0x0C068C60, 0x80050360),
+    (0x0C0960D8, 0x0C068C60, 0x80050360),
+    (0x0C0DBC7C, 0x0C068C60, 0x80050360),
+    # not a pointer: the start of the enemy destroy routine becomes a jump to cancel.s
+    (0x0C07AB60, 0x2F862F96, 0xD001402B),
+    (0x0C07AB64, 0x2FA66943, 0x00090009),
+    (0x0C07AB68, 0x2FB66A53, 0x80050400),
+]
 
 
 def crc(data):
@@ -164,6 +213,9 @@ def edit(data):
     put(TITLE_COUNT, b"\xed\x0a", bytes([0xED, len(TITLE) - 1]))
     put(TITLE_X, u32(0x4C0000), u32(0x480000))
     put(TITLE_PTR, u32(RAM + 0x20FA18), u32(0xA0000000 + TITLE_ROM))
+    put(0x411C6, b"\x8b\x0b", b"\x00\x09")  # no rank lines after a coin
+    for at, old, new in HOOKS:
+        put(at - RAM, u32(old), u32(new))
 
 
 def patch_prog(raw):
@@ -177,20 +229,26 @@ def patch_prog(raw):
     table = b"".join(struct.pack(">I", 0 if c == " " else 0xA1 + ord(c) - 65) for c in TITLE)
     assert not any(rom[TITLE_ROM:TITLE_ROM + len(table)])
     rom[TITLE_ROM:TITLE_ROM + len(table)] = table
+    for at, code in CODE:
+        code = bytes.fromhex(code)
+        assert not any(rom[at:at + len(code)])
+        rom[at:at + len(code)] = code
     assert unpack(rom)[0] == data, "re-packed data does not match"
     return bytes(swap(rom))
 
 
 def write_zip(path, parts):
-    """Stored zip with a fixed timestamp, same bytes as index.html."""
+    """Deflate-compressed zip with a fixed timestamp, same layout as index.html."""
     time, date = 23 << 11 | 32 << 5, 16 << 9 | 12 << 5 | 24
     body, directory, off = bytearray(), bytearray(), 0
     for name, data in parts:
         nm = name.encode()
-        common = struct.pack("<5H3I2H", 20, 0, 0, time, date, zlib.crc32(data), len(data), len(data), len(nm), 0)
-        body += struct.pack("<I", 0x04034B50) + common + nm + data
+        z = zlib.compressobj(6, zlib.DEFLATED, -15)
+        packed = z.compress(data) + z.flush()
+        common = struct.pack("<5H3I2H", 20, 0, 8, time, date, zlib.crc32(data), len(packed), len(data), len(nm), 0)
+        body += struct.pack("<I", 0x04034B50) + common + nm + packed
         directory += struct.pack("<IH", 0x02014B50, 20) + common + struct.pack("<3H2I", 0, 0, 0, 0x01800000, off) + nm
-        off += 30 + len(nm) + len(data)
+        off += 30 + len(nm) + len(packed)
     end = struct.pack("<I4H2IH", 0x06054B50, 0, 0, len(parts), len(parts), len(directory), off, 0)
     path.parent.mkdir(parents=True, exist_ok=True)
     with open(path, "wb") as f:
@@ -226,7 +284,8 @@ def main():
     if "--write-web" in sys.argv:
         mra_path.write_text(mra, encoding="utf-8", newline="\n")
         config = {"BUILD": BUILD, "DATE": DATE, "PROGCRC": prog_crc, "SOURCE": SOURCE_ZIP, "OUTPUT": OUTPUT_ZIP,
-                  "MRANAME": MRA_NAME, "PROGOUT": PROG_OUT, "FILES": FILES, "WARNING": WARNING, "TITLE": TITLE, "MRA": mra}
+                  "MRANAME": MRA_NAME, "PROGOUT": PROG_OUT, "FILES": FILES, "WARNING": WARNING, "TITLE": TITLE, "MRA": mra,
+                  "CODE": CODE, "HOOKS": HOOKS, "WINDOWS": WINDOWS}
         page = ROOT / "index.html"
         html, n = re.subn(r"(?m)^const C = .*;$", lambda _: "const C = %s;" % json.dumps(config), page.read_text(encoding="utf-8"))
         assert n == 1

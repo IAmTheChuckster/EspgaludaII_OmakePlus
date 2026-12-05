@@ -4,9 +4,9 @@ Everything needed to rebuild this project, understand why it is built this way, 
 
 **Companion file:** [`build_history.md`](build_history.md) — the chronological record of every build and commit, with the reasoning behind each. This file describes the project *as it stands*; that one describes *how it got here*.
 
-## Current State (Build 1)
+## Current State (Build 5)
 
-Espgaluda II Omake Plus, built 2026/12/5. Text changes only; no gameplay changes. Build 1 is **not** a passthrough (the template's passthrough plan was dropped).
+Espgaluda II Omake Plus, built 2026/12/5. Build 1 text changes the Build 2 mode menu and Omake Plus features, and the Build 3 bullet cancel (see build history). New code: `src/menu.s` at ROM `0x50100`, `src/game.s` at ROM `0x50300`, `src/bscore.s` at ROM `0x50700`, `src/cancel.s` at ROM `0x50400` (scoring, radii and chain cap are `.equ` lines at its top); mode word at RAM `0x0C050F00`. Assemble with `sh-elf-as -big` and `sh-elf-objcopy -O binary`.
 
 ### Files
 
@@ -27,7 +27,7 @@ Espgaluda II Omake Plus, built 2026/12/5. Text changes only; no gameplay changes
 
 - `espgal2_u4` is byte-swapped; swap pairs to get the big-endian SH-3 view ("ROM" offsets).
 - ROM `0x51000` holds the packed main program and data: three 32-bit words (unpacked size, item count, literal offset), flag bytes (MSB first, 1 = match), then data. A match is 16 bits: `offset<<5 | length-3`. Unpacker: ROM `0x2AC4`. Loaded at RAM `0x0C051000` ("DATA" offsets). Packed data ends at `0x1CFE15` and other data follows, so it must not grow.
-- The patcher re-packs only three small windows and keeps every other token.
+- The patcher re-packs only small windows (`WINDOWS`) and keeps every other token.
 - DATA `0x146364`: boot date, 20 bytes. DATA `0x146478`: warning lines, 32-byte records; pointers at `0x20F8C0`. Record 0 is shared with the other region's screen. That screen's wording is unchanged, but it shares the footer record.
 - Title copyright lines are 32-bit character codes (`A` = `0xA1`, 0 = space) drawn by counted loops. The `NOT FOR SALE` table is at ROM `0x50000` (unused zeros), read through `0xA0050000`.
 - No program checksum stopped the patched ROM booting in MAME.
@@ -153,3 +153,34 @@ When updating `index.html` or `patch.py` constants (e.g., `PATCHED_ZIP_NAME`, `M
 - **Commit messages** state *what* changed. The Build History entry states *why* — the two are complementary, not duplicates.
 - **Never commit ROM data.** `roms/` is git-ignored; only `roms/keep` (an empty placeholder) is tracked so the folder survives a clone.
 - **Reference commits by short hash** (e.g. `a1b2c3d`). Use `git show <hash>` to recover the full diff when an entry needs more detail.
+
+## Bullet cancel (Build 3)
+
+Addresses are RAM.
+
+| Item | Finding |
+|------|---------|
+| Enemy destroyed | `0x0C07AB60` (r4 enemy, r5 player info, r6 x, r7 y, 16.16 px). Its first six instructions are replaced by a jump to `src/cancel.s`. |
+| Kakusei active | byte at player+`0x140`, player = enemy+`0x9E0`. |
+| Bullet list | manager = long at `0x0C259720`; head at manager+`0x2A300`. Node: +0 next, +8 state (1, 2 live; 3 ending; 4 held), +`0x14` x, +`0x18` y, +`0x7C` owner id, +`0x8C` sprite. |
+| Bullet to gold gem | state 3 with +`0x2D`=1, +`0x2A`=item type (long at `*(r5+4)`+`0x7C`), +`0x3C`=1, +`0x38`=+`0x40`=0, sprite freed with `0x0C062F50`. The next update (`0x0C06FF00`) spawns the item with `0x0C094C40`. |
+| Not a gem routine | `0x0C06EB40` (owner id) parks bullets in state 4, invisible. `0x0C06FE50` is a plain fade-out clear. |
+
+Cancel rules: Omake Plus, kakusei off; 48 px circle around the destroyed enemy, then 24 px around each cancelled bullet; only the first 64 queued spread. Work is (1 + queued) passes over the live bullet list per destroyed enemy; slowdown on real hardware has not been measured.
+
+Gold item (type 0 for player 1) was observed flying to the counter. Gem pickup goes through the 9999 limit hook.
+
+Tracing: run MAME with `-debug -debugger none`, set breakpoints from Lua and read `manager.machine.debugger.consolelog`. `-debugscript` logged nothing. In SH-3 code, do not put a PC-relative `mov.w`/`mov.l` in a delay slot.
+
+## Cancelled bullet score (Build 5, `src/cancel.s`, `src/bscore.s`)
+
+| Item | Finding |
+|------|---------|
+| Kakusei's own scoring | release code near `0x0C06EAC0`: 40 x count while node+`0x4C` is 0, count capped at 100. With node+`0x4C` set it uses 50 x count (types `0x47`/`0x49`: 2 x), cap 500. |
+| Kakusei's own count | `0x0C461DA0`, set to 1 every frame outside kakusei (bullet manager `0x0C06F130`). Read from disassembly. |
+| Score add | `0x0C067DC0` (r4 gauge, r5 points); score is the long at gauge+`0x10`. |
+| `x` number | type 3 bullet with +`0x2D`: +`0x34`/+`0x44` number, +`0x38` frames shown, +`0x40` opacity (`0x100` full). |
+| Count reset hooks | bullet manager literal `0x0C0DF96C` (kakusei active), death literal `0x0C0802B0`, and score 0 (new game). |
+| State | `0x0C050C00`, 0x20 bytes per player: +0 gauge, +4 count. |
+
+Omake Plus mirrors kakusei's basic rule (40 x count, cap 100). Because cancels only happen outside kakusei, the count runs until the next kakusei, death or new game; there is no time-out. Build 4's kill multiplier was removed.
