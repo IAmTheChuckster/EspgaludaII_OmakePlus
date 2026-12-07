@@ -4,9 +4,9 @@ Everything needed to rebuild this project, understand why it is built this way, 
 
 **Companion file:** [`build_history.md`](build_history.md) — the chronological record of every build and commit, with the reasoning behind each. This file describes the project *as it stands*; that one describes *how it got here*.
 
-## Current State (Build 7)
+## Current State (Build 9)
 
-Espgaluda II Omake Plus, built 2026/12/5. Build 7 adds `src/count.s` (ROM `0x50900`) and `src/size.s` (ROM `0x50980`). Build 1 text changes the Build 2 mode menu and Omake Plus features, and the Build 3 bullet cancel (see build history). New code: `src/menu.s` at ROM `0x50100`, `src/game.s` at ROM `0x50300`, `src/bscore.s` at ROM `0x50700`, `src/cancel.s` at ROM `0x50400` (scoring, radii and chain cap are `.equ` lines at its top); mode word at RAM `0x0C050F00`. Assemble with `sh-elf-as -big` and `sh-elf-objcopy -O binary`.
+Espgaluda II Omake Plus, built 2026/12/8. Builds 8 and 9 replace the pop-up cancel numbers with a permanent multiplier on the HUD (Build 9) (`src/hud.s`, ROM `0x50A00`; `src/count.s` and `src/size.s` are gone), spawn gold gems on the cancel frame and add x500 at 500 green gems. Build 1 text changes the Build 2 mode menu and Omake Plus features, and the Build 3 bullet cancel (see build history). Code: `src/menu.s` at ROM `0x50100`, `src/game.s` at `0x50300`, `src/cancel.s` at `0x50400` (scoring, radii and chain cap are `.equ` lines at its top), `src/bscore.s` at `0x50700`, mode word at RAM `0x0C050F00`. Assemble with `sh-elf-as -big` and `sh-elf-objcopy -O binary`.
 
 ### Files
 
@@ -163,7 +163,7 @@ Addresses are RAM.
 | Enemy destroyed | `0x0C07AB60` (r4 enemy, r5 player info, r6 x, r7 y, 16.16 px). Its first six instructions are replaced by a jump to `src/cancel.s`. |
 | Kakusei active | byte at player+`0x140`, player = enemy+`0x9E0`. |
 | Bullet list | manager = long at `0x0C259720`; head at manager+`0x2A300`. Node: +0 next, +8 state (1, 2 live; 3 ending; 4 held), +`0x14` x, +`0x18` y, +`0x7C` owner id, +`0x8C` sprite. |
-| Bullet to gold gem | state 3 with +`0x2D`=1, +`0x2A`=item type (long at `*(r5+4)`+`0x7C`), +`0x3C`=1, +`0x38`=+`0x40`=0, sprite freed with `0x0C062F50`. The next update (`0x0C06FF00`) spawns the item with `0x0C094C40`. |
+| Bullet to gold gem | `src/cancel.s` calls the item spawn `0x0C094C40` (r4 type = long at `*(r5+4)`+`0x7C`, r5 x, r6 y, r7 `0x8C`), frees the sprite with `0x0C062F50`, then sets state 3, +`0x2D`=1, +`0x3C`=0, +`0x40`=0 so the next update only removes the bullet. |
 | Not a gem routine | `0x0C06EB40` (owner id) parks bullets in state 4, invisible. `0x0C06FE50` is a plain fade-out clear. |
 
 Cancel rules: Omake Plus, kakusei off; 48 px circle around the destroyed enemy, then 24 px around each cancelled bullet; only the first 64 queued spread. Work is (1 + queued) passes over the live bullet list per destroyed enemy; slowdown on real hardware has not been measured.
@@ -185,9 +185,16 @@ Tracing: run MAME with `-debug -debugger none`, set breakpoints from Lua and rea
 
 Omake Plus mirrors kakusei's basic rule (40 x count, cap 100). Because cancels only happen outside kakusei, the count runs until the next kakusei, death or new game; there is no time-out. Build 4's kill multiplier was removed.
 
-## Capped number display (Build 7)
+## HUD multiplier (Build 9, `src/hud.s`)
 
-Only Omake Plus numbers (owner word `0xFFFE`) change; scoring does not. At the cap `src/cancel.s` sets node+`0x34` (drawn) to 90 and leaves +`0x44` at 100; `src/count.s` wraps the per-frame hook and raises +`0x34` by one each frame. The draw routine `0x0C070430` uses a large style above 99; `src/size.s` (jumped to from `0x0C0704C8`) skips it for these numbers.
+The HUD draws each player's gold counter with `0x0C0E1380` (r4 value, r5 x, r6 y, r7 side, stack: fade; caller's `@(20,r14)` = gauge), through the literal at `0x0C0E0B44` for both sides. `src/hud.s`+`0x80` wraps it and draws the multiplier from the mid-size `x` sprites (`0x30BB` = "x", digits follow; 12 px apart; layer `0xF0`) with `0x0C061F10`. On the right side the given x is 72 px left of the number's last digit.
+
+| Item | Finding |
+|------|---------|
+| Gauge | P1 `0x0C37D6FC`, P2 `0x0C37D89C`. +`0x72` word green gems (max 500), +`0x74` gold gems, +`0xC4` player. |
+| 500 green gems | x500 for scoring and display; state+8 remembers it so the count restarts when gems drop below 500. |
+
+In SH-3 code a PC-relative load in a delay slot assembles but reads the wrong address.
 
 ## Bullet slowdown (Build 6, `src/slow.s` at ROM `0x50800`)
 

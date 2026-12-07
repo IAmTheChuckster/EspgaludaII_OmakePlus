@@ -5,7 +5,8 @@
     .equ R_CHAIN, 24         ! radius around a cancelled bullet
     .equ BASE, 40            ! points per cancelled bullet, times the running count (as kakusei)
     .equ COUNT_MAX, 100      ! kakusei's own limit
-    .equ SHOW, 20            ! frames the "x" number holds before it fades
+    .equ GREEN_FULL, 500     ! with this many green gems the multiplier is MULT_FULL
+    .equ MULT_FULL, 500
     .equ CHAIN_MAX, 64       ! only the first CHAIN_MAX cancelled bullets spread (max 127)
 entry:
     mov.l k_mode,r0
@@ -110,50 +111,42 @@ clive:
     mov #0,r1
     mov.w w_sprite,r0
     mov.l r1,@(r0,r8)
-    mov #64,r0
-    mov.w w_full,r2          ! number's opacity
-    mov.l r2,@(r0,r8)
-    mov.l r1,@(28,r8)        ! stand still, so the number stays on the spot
-    mov.l r1,@(32,r8)
-    mov #SHOW,r2
-    mov.l r2,@(56,r8)
-    mov.l @(4,r10),r2        ! count = min(count + 1, COUNT_MAX)
-    mov #COUNT_MAX,r0
-    cmp/ge r0,r2
-    bt 3f
-    add #1,r2
-    mov.l r2,@(4,r10)
-3:  mov.l r2,@(52,r8)        ! the number shown
-    mov #COUNT_MAX,r0
-    cmp/eq r0,r2
-    bf 4f
-    mov #90,r0               ! capped: count.s runs it up to 100
-    mov.l r0,@(52,r8)
-4:
-    mov #68,r0
-    mov.l r2,@(r0,r8)
-    mov #11,r0
-    mov.b r1,@(r0,r8)
-    mov #1,r2
-    mov.l r2,@(60,r8)
-    mov #40,r0
-    mov.b r2,@(r0,r8)
-    mov #41,r0
-    mov.b r2,@(r0,r8)
-    mov #45,r0
-    mov.b r2,@(r0,r8)
-    mov #42,r0
+    mov #42,r0               ! spawn the gem now, not on the bullet's next update
     mov.b r11,@(r0,r8)
-    mov.w w_spr0,r0
-    mov.w r0,@(12,r8)
-    mov.w w_spr1,r0
-    mov.w r0,@(14,r8)
-    mov.w w_spr2,r0
-    mov.w r0,@(16,r8)
+    mov r11,r4
+    exts.b r4,r4
+    mov.l @(20,r8),r5
+    mov.l @(24,r8),r6
+    mov.w w_layer,r7
+    mov.l k_item,r0
+    jsr @r0
+    nop
+    ! state 3, +0x2d set, no timer and no opacity: the game just removes the bullet
+    mov #0,r1
+    mov.l r1,@(28,r8)
+    mov.l r1,@(32,r8)
+    mov.l r1,@(60,r8)
+    mov #64,r0
+    mov.l r1,@(r0,r8)
+    mov #45,r0
+    mov #1,r2
+    mov.b r2,@(r0,r8)
     mov #3,r0
     mov.b r0,@(8,r8)
-    mov #BASE,r0
-    mov.l @(4,r10),r5
+    mov.l @(4,r10),r5        ! count = min(count + 1, COUNT_MAX)
+    mov #COUNT_MAX,r0
+    cmp/ge r0,r5
+    bt 3f
+    add #1,r5
+    mov.l r5,@(4,r10)
+3:  mov r9,r1
+    add #114,r1
+    mov.w @r1,r2             ! green gems held
+    mov.w w_green,r0
+    cmp/ge r0,r2
+    bf 4f
+    mov.w w_multfull,r5
+4:  mov #BASE,r0
     mul.l r0,r5
     sts macl,r5
     mov.l k_score,r0
@@ -249,10 +242,9 @@ w_kakusei: .word 0x140
 w_owner:   .word 0x7c
 w_tag:     .word 0xfffe
 w_sprite:  .word 0x8c
-w_full:    .word 0x100
-w_spr0:    .word 0x0e78
-w_spr1:    .word 0x1138
-w_spr2:    .word 0x13f8
+w_layer:   .word 0x8c
+w_green:   .word GREEN_FULL
+w_multfull: .word MULT_FULL
 w_queue:   .word CHAIN_MAX * 4
     .align 2
 k_mode:    .long 0x0c050f00
@@ -263,3 +255,4 @@ k_back:    .long 0x0c07ab6c
 k_state:   .long 0x0c050c00
 k_p1:      .long 0x0c37d6fc
 k_score:   .long 0x0c067dc0
+k_item:    .long 0x0c094c40

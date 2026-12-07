@@ -11,7 +11,9 @@ I did all the testing and planning.
 
 ## Omake Changes
 
-- Each bullet cancelled into a gold gem scores 40 times a rising count (40, 80, 120 and so on, up to 100 times), shown with the game's `x` number (at the cap it counts up quickly from 90 to 100, at the normal size); the count restarts after kakusei, on death and in a new game
+- Each bullet cancelled turns straight into a gold gem and scores 40 times a rising count (40, 80, 120 and so on, up to 100 times); the count restarts after kakusei, on death and in a new game
+- The current multiplier is part of the HUD, under the gem counters: it appears, moves and disappears with them, at one size (hidden during kakusei)
+- With 500 green gems the multiplier is x500 (20,000 per cancelled bullet); dropping below 500 restarts it at x1
 - Destroying an enemy turns the bullets within 48 px of it into gold gems, and bullets within 24 px of those cascade (the first 64 spread the chain)
 - Enemy bullets within 32 px of player 1's ship move at half speed, with or without kakusei
 - Each green gem adds 10 to the shield

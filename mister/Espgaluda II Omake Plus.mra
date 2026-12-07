@@ -1,5 +1,5 @@
 <!--
-  ikacore_CV1k MRA - Espgaluda II Omake Plus(2026/12/5 B7).
+  ikacore_CV1k MRA - Espgaluda II Omake Plus(2026/12/8 B9).
   
   Rom order is deliberate - DDR3 first, index 0 LAST.  Index 0's download
   is what finally releases the CPU, so every image is in place before the
@@ -27,7 +27,7 @@
 -->
 <misterromdescription>
     <about author="ika-musume" source="https://github.com/ika-musume/ikacore_CV1k"/>
-    <name>Espgaluda II Omake Plus(2026/12/5 B7)</name>
+    <name>Espgaluda II Omake Plus(2026/12/8 B9)</name>
     <setname>espgal2omk</setname>
     <year>2026</year>
     <manufacturer>Cave</manufacturer>
@@ -48,8 +48,8 @@
     <nvram index="3" size="135680"/>
 
     <rom index="0" zip="espgal2omk.zip" md5="none">
-        <part name="omake_u4"  crc="1c727c83"/>
-        <part name="omake_u4"  crc="1c727c83"/>
+        <part name="omake_u4"  crc="bf3fa0e4"/>
+        <part name="omake_u4"  crc="bf3fa0e4"/>
     </rom>
 
     <buttons names="B1,B2,B3,B4,Start,Coin,Test,Service,Save State" default="A,B,X,Y,Start,R,L,Select"/>
